@@ -251,7 +251,7 @@ export async function createScene(canvas, card, assets) {
   const mobileFraming=()=>mobileScreen.matches&&!document.body.classList.contains('gift-running');
   // Native 3x sampling on phones avoids upscaling the card on dense screens.
   // The existing 4096px edge limit still bounds the drawing buffer.
-  function qualityRatio(w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight){if(forcedRatio)return forcedRatio;return Math.min(Math.max(2,window.devicePixelRatio||1),mobileScreen.matches?3:2.5,4096/Math.max(w,h,1));}
+  function qualityRatio(w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight){if(forcedRatio)return forcedRatio;return Math.min(Math.max(mobileScreen.matches?1.5:2,window.devicePixelRatio||1),mobileScreen.matches?1.75:2.5,4096/Math.max(w,h,1));}
   renderer.setPixelRatio(canvas.clientWidth > 0 ? qualityRatio() : 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -627,7 +627,7 @@ export async function createScene(canvas, card, assets) {
       snowfallMat = new THREE.MeshBasicMaterial({
         map: snowfallTex,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.35,
         depthWrite: false,
       });
       snowfallMesh = new THREE.Mesh(new THREE.PlaneGeometry(CARD_W, CARD_H), snowfallMat);
