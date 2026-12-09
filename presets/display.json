@@ -1,0 +1,11 @@
+{
+  "treeModel": "spruce", "shape": "fir", "topper": "star",
+  "bodyColor": "#d6edff", "brightness": 100, "galaxyColor": "#dce8ef", "galaxyDensity": 46,
+  "galaxySpeed": 100, "galaxyVisible": true, "glow": 48, "groundMode": "snow", "light": "#fafcff",
+  "music": false, "ornaments": 44, "particleColor": "#eef4f8", "particleDepth": 100, "particleMode": "snow",
+  "particleOpacity": 85, "particleSize": 100, "particleSpeed": 100, "particleWind": 0, "pointSize": 72,
+  "ribbon": true, "ribbonColor": "#d6edff", "ribbonGlow": 75, "ribbonLoops": 5.85, "ribbonWidth": 70,
+  "rotate": true, "sceneBackground": "#040306", "sceneHaze": 100, "sceneHazeColor": "#6d7988",
+  "sceneTilt": 43, "sceneZoom": 100, "snow": 100, "speed": 100,
+  "topperColor": "#d8f8ff", "topperGlow": 65, "topperSize": 75, "treeScale": 131
+}

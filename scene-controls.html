@@ -1,0 +1,26 @@
+<fieldset class="scene-presets"><legend>模板</legend><div class="segments"><button data-scene-preset="snow" aria-pressed="true">银蓝落雪</button><button data-scene-preset="motes" aria-pressed="false">粉金光点</button></div></fieldset>
+<label class="range-field">树的大小<output id="treeScale-value"></output><input id="treeScale" data-field="treeScale" type="range" min="40" max="180"></label>
+<details id="snow-controls" open><summary>空中粒子</summary><div class="detail-fields">
+<label class="select-field">效果<select id="particleMode" data-field="particleMode"><option value="snow">下雪</option><option value="motes">漂浮光点</option></select></label>
+<label class="range-field">数量<output id="snow-value"></output><input id="snow" data-field="snow" type="range" min="0" max="100"></label>
+<label class="color-field">颜色<input id="particleColor" data-field="particleColor" type="color"></label>
+<label class="range-field">大小<output id="particleSize-value"></output><input id="particleSize" data-field="particleSize" type="range" min="20" max="240"></label>
+<label class="range-field">运动速度<output id="particleSpeed-value"></output><input id="particleSpeed" data-field="particleSpeed" type="range" min="0" max="200"></label>
+<label class="range-field">不透明度<output id="particleOpacity-value"></output><input id="particleOpacity" data-field="particleOpacity" type="range" min="0" max="100"></label>
+<label class="range-field">风向与强度<output id="particleWind-value"></output><input id="particleWind" data-field="particleWind" type="range" min="-100" max="100"></label>
+<label class="range-field">远近层次<output id="particleDepth-value"></output><input id="particleDepth" data-field="particleDepth" type="range" min="0" max="100"></label>
+</div></details>
+<details><summary>场景</summary><div class="detail-fields">
+<label class="color-field">背景颜色<input id="sceneBackground" data-field="sceneBackground" type="color"></label>
+<label class="color-field">薄雾颜色<input id="sceneHazeColor" data-field="sceneHazeColor" type="color"></label>
+<label class="range-field">薄雾浓度<output id="sceneHaze-value"></output><input id="sceneHaze" data-field="sceneHaze" type="range" min="0" max="200"></label>
+<label class="range-field">镜头远近<output id="sceneZoom-value"></output><input id="sceneZoom" data-field="sceneZoom" type="range" min="65" max="150"></label>
+<label class="range-field">俯仰角度<output id="sceneTilt-value"></output><input id="sceneTilt" data-field="sceneTilt" type="range" min="0" max="85"></label>
+</div></details>
+<details><summary>地面粒子</summary><div class="detail-fields">
+<label class="select-field">效果<select id="groundMode" data-field="groundMode"><option value="snow">积雪</option><option value="motes">光点</option></select></label>
+<label class="toggle-row">显示地面粒子<input id="galaxyVisible" data-field="galaxyVisible" type="checkbox" role="switch"></label>
+<label class="color-field">颜色<input id="galaxyColor" data-field="galaxyColor" type="color"></label>
+<label class="range-field">密度<output id="galaxyDensity-value"></output><input id="galaxyDensity" data-field="galaxyDensity" type="range" min="0" max="100"></label>
+<label class="range-field">运动速度<output id="galaxySpeed-value"></output><input id="galaxySpeed" data-field="galaxySpeed" type="range" min="0" max="200"></label>
+</div></details>

@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+index.html
+qa/*/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+release/

@@ -1,0 +1,50 @@
+const WORLD_SCALE=(9.5-.88)/TREE_HEIGHT;
+const colorRGB=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+function colorRatio(hex,base){const a=colorRGB(hex),b=colorRGB(base);return a.map((v,i)=>Math.pow(v/Math.max(.01,b[i]),1.7));}
+
+// Rotate the needle shadows with the selected palette. Multiplying a new
+// pale color by the original blue dust leaves blue needles inside a pink tree.
+const luminance=c=>c[0]*.2126+c[1]*.7152+c[2]*.0722;
+function hsl(c){const hi=Math.max(...c),lo=Math.min(...c),d=hi-lo,l=(hi+lo)/2;let h=0;if(d){h=hi===c[0]?((c[1]-c[2])/d+6)%6:hi===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;}return[h/6,d?d/(1-Math.abs(2*l-1)):0,l];}
+function fromHsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1));};return[f(0),f(8),f(4)];}
+function paletteShadow(source,hex,baseline,original){const pick=hsl(colorRGB(hex)),base=hsl(colorRGB(baseline));let shift=pick[0]-base[0];if(Math.abs(shift)<.00001)return original;const light=luminance(original);if(pick[1]<.005)return[light,light,light];const shade=hsl(source),rotated=fromHsl((shade[0]+shift+1)%1,Math.max(shade[1],pick[1]),shade[2]),gain=light/Math.max(.0001,luminance(rotated));return rotated.map(v=>v*gain);}
+
+function themedHex(hex,target){return '#'+paletteShadow(colorRGB(hex),target,'#d6edff',colorRGB(hex)).map(v=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,'0')).join('');}
+
+export function createReferenceTreePass(gl){
+ const programs=[],buffers=[],vaos=[];
+ function program(vs,fs){const p=gl.createProgram();for(const [type,code]of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(type);gl.shaderSource(s,code.trimStart());gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s);gl.deleteShader(s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));programs.push(p);return {p,u:new Map()};}
+ function uniform(s,key){if(!s.u.has(key))s.u.set(key,gl.getUniformLocation(s.p,key));return s.u.get(key);}
+ const f=(s,key,value)=>gl.uniform1f(uniform(s,key),value),v3=(s,key,value)=>gl.uniform3fv(uniform(s,key),value);
+ function geometry(data,fields){const buffer=gl.createBuffer(),vao=gl.createVertexArray();buffers.push(buffer);vaos.push(vao);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);const stride=fields.reduce((a,b)=>a+b,0);let offset=0;fields.forEach((count,index)=>{gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,count,gl.FLOAT,false,stride*4,offset*4);offset+=count;});gl.bindVertexArray(null);return {buffer,vao,count:data.length/stride};}
+ const tree=program(treeVertex,pointFragment),band=program(garlandVertex,garlandFragment),threads=program(garlandDustVertex,pointFragment);
+ const canopy=geometry(new Float32Array(),[3,3,4]),ribbon=geometry(makeGarlandMesh(),[2]),dust=geometry(makeGarlandDust(SETTINGS.garlandParticles,SETTINGS.garlandStreams),[4]);
+ let densityKey='',lastPalette=null;
+ function update(style){const factor=.45+style.ornaments/80,key=factor.toFixed(3);if(key===densityKey)return;densityKey=key;const data=makeTree(Math.round(SETTINGS.treeParticles*factor),Math.round(SETTINGS.lowerCanopyParticles*factor),Math.round(SETTINGS.upperCanopyParticles*factor));canopy.count=data.length/10;gl.bindBuffer(gl.ARRAY_BUFFER,canopy.buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);}
+ function draw({mvp,pixelScale,pixelDensity,time,stage,style,yaw}){
+  update(style);const body=colorRGB(style.bodyColor),light=colorRGB(style.light),bodyDust=paletteShadow(SETTINGS.dustColor,style.bodyColor,'#d6edff',body.map((v,k)=>v*SETTINGS.dustColor[k]/SETTINGS.silverColor[k])),lineRatio=colorRatio(style.ribbonColor,'#d6edff'),ribbonGain=style.ribbon?style.ribbonGlow/75*style.brightness/100*3.2:0;
+  lastPalette={dust:bodyDust,silver:body,highlight:light};
+  for(const shader of [tree,band,threads]){gl.useProgram(shader.p);f(shader,'uQuality',pixelDensity);}
+  const sourceTime=time+12,growth=stage>=7.6?1.2:mix(-.05,1.2,smooth(4.,7.6,stage)),lit=stage>=8.9?1.1:mix(-.02,1.1,smooth(6.3,8.9,stage));
+  function common(s,isRibbon){gl.useProgram(s.p);gl.uniformMatrix4fv(uniform(s,'uMVP'),false,mvp);gl.uniform2f(uniform(s,'uViewYaw'),Math.cos(yaw+Math.PI/2),Math.sin(yaw+Math.PI/2));f(s,'uTime',sourceTime);f(s,'uRotation',12*SETTINGS.rotationSpeed);f(s,'uTreeScale',style.treeScale/100);f(s,'uPixels',pixelScale*WORLD_SCALE/225*style.pointSize/72*style.treeScale/100);f(s,'uBrightness',style.brightness/100*2.6);f(s,'uRibbonWidth',style.ribbonWidth/70);f(s,'uShape',style.shape==='fir'?1:style.shape==='spiral'?2:0);f(s,'uGain',ribbonGain);const ratio=isRibbon?lineRatio:[1,1,1];v3(s,'uDust',isRibbon?paletteShadow(SETTINGS.dustColor,style.ribbonColor,'#d6edff',SETTINGS.dustColor.map((v,k)=>v*ratio[k])):bodyDust);v3(s,'uSilver',isRibbon?SETTINGS.silverColor.map((v,k)=>v*ratio[k]):body);v3(s,'uWhite',isRibbon?SETTINGS.whiteColor.map((v,k)=>v*ratio[k]):light);v3(s,'uChampagne',SETTINGS.champagneColor.map((v,k)=>v*ratio[k]));f(s,'uLit',lit);f(s,'uTurns',style.ribbonLoops);f(s,'uLaunchLift',0);}
+  if(stage>3.8){common(tree,false);f(tree,'uGrowth',growth);v3(tree,'uFestiveRed',SETTINGS.festiveRed);v3(tree,'uFestiveGold',SETTINGS.festiveGold);gl.bindVertexArray(canopy.vao);gl.drawArrays(gl.POINTS,0,canopy.count);}
+  if(ribbonGain>0&&lit>-.02){common(band,true);gl.bindVertexArray(ribbon.vao);gl.drawArrays(gl.TRIANGLE_STRIP,0,ribbon.count);common(threads,true);gl.bindVertexArray(dust.vao);gl.drawArrays(gl.POINTS,0,dust.count);}
+ }
+ function dispose(){for(const p of programs)gl.deleteProgram(p);for(const b of buffers)gl.deleteBuffer(b);for(const v of vaos)gl.deleteVertexArray(v);}
+ return {draw,update,dispose,stats:()=>({bodyPalette:lastPalette,bodyPoints:canopy.count,garlandPoints:dust.count,source:'圣诞树代码.html'})};
+}
+
+export function createReferenceTreeDecor(project,dimensions,view,readStyle){
+ let treeDecorAlpha=1;
+ function projectScenePoint(camera,x,y,z,aspect,result={}){const style=readStyle(),scale=style.treeScale/100;if(style.shape==='fir'){const factor=.91+.09*Math.cos(y*31);x*=factor;z*=factor;}else if(style.shape==='spiral'){x*=.76;z*=.76;}const p=project(x*WORLD_SCALE*scale,-z*WORLD_SCALE*scale,.88+y*WORLD_SCALE*scale);result.x=p.x;result.y=p.y;result.scale=p.scale*WORLD_SCALE*scale/225;return result;}
+ /* REFERENCE_DECORATIONS */
+ let baubles,decor,decorKey='',star,starKey='';
+ return function draw(context,time,stage){const style=readStyle();if(style.treeModel!=='spruce')return;if(style.bodyColor!==decorKey){decorKey=style.bodyColor;baubles=createVintageBaubles(decorKey);decor=createChristmasDecor(decorKey);}const camera={orientation:[Math.cos(view().yaw+Math.PI/2),Math.sin(view().yaw+Math.PI/2)]};
+  if(stage>7.6){context.save();treeDecorAlpha=smooth(7.6,8.7,stage);baubles(context,time+12,camera);decor(context,time+12,camera);context.restore();
+  }
+  if(style.topper==='star'&&stage>8.2){const key=style.topperColor+':'+style.topperGlow;if(key!==starKey){starKey=key;star=createRadiantStar(style.topperColor,style.topperGlow);}context.save();treeDecorAlpha=smooth(8.2,9.4,stage);star(context,time+12,{x:0,y:TREE_HEIGHT,z:0,radius:.12*style.topperSize/75,light:1,roll:0,yaw:Math.sin(time*.33)*.10},camera);context.restore();}
+ };
+}
+
+// Exposed only as source-level helpers for deterministic geometry verification.
+export const referenceTreeGeometry={makeTree,makeGarlandMesh,makeGarlandDust};
