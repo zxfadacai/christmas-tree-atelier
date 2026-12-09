@@ -1,0 +1,67 @@
+{
+  "repository": "https://github.com/dongliang1993/christmas-cards",
+  "commit": "e9a0a87b397f0aa057d0c936ead4d934ebc598bc",
+  "license": "PolyForm Noncommercial 1.0.0",
+  "files": [
+    {
+      "path": "src/components/envelope/EnvelopeScene.tsx",
+      "blob": "4d333e4a59ad5f1aeee272fc8b860850aad8f9fa"
+    },
+    {
+      "path": "src/components/letter/LetterViewer.tsx",
+      "blob": "54d48ca7a1191d9a76189a1af4dd559d822193d3"
+    },
+    {
+      "path": "src/lib/envelope/changeGate.ts",
+      "blob": "d326f5b557a3672feca54703e276dce05599d1fc"
+    },
+    {
+      "path": "src/lib/envelope/envelopeLayout.ts",
+      "blob": "b470858522778f3cf99b133d7f16aeee11815b13"
+    },
+    {
+      "path": "src/lib/envelope/envelopeModel.ts",
+      "blob": "f0d6e16fb237c773677204f104b1af9b988401c9"
+    },
+    {
+      "path": "src/lib/envelope/fixedSeal.ts",
+      "blob": "a7ae4af7e7026ea1f4ea9f8f0cbb82eb0228f070"
+    },
+    {
+      "path": "src/lib/envelope/flapBend.ts",
+      "blob": "12ba62acfdd49e2261eeb90f892cf8fc218b00ef"
+    },
+    {
+      "path": "src/lib/envelope/paperEnvelope.ts",
+      "blob": "d9d505b50e0b39db13fef94563caa6a083cc3444"
+    },
+    {
+      "path": "src/lib/envelope/sceneHints.ts",
+      "blob": "dd7dfab71c0e1b5ea492355d3f54ea0a8dd99dbc"
+    },
+    {
+      "path": "src/lib/envelope/sealFlow.ts",
+      "blob": "35935e2a2337e5539ff523e1db40554ac91ceac3"
+    },
+    {
+      "path": "src/lib/envelope/sealPress.ts",
+      "blob": "49cdd8f648c1ca93140bc06ec516f013fda30edb"
+    },
+    {
+      "path": "src/lib/envelope/stamps.ts",
+      "blob": "0ad94d3c7902095ad60227f23a9ece143bb964ab"
+    },
+    {
+      "path": "src/lib/envelope/timeline.ts",
+      "blob": "94a35c842fabed3a5a219f98742aad9b204c4a06"
+    },
+    {
+      "path": "src/lib/envelope/waxHeight.ts",
+      "blob": "51c7ea1779d5691fa72f088c7820195fdbdf95b5"
+    },
+    {
+      "path": "src/lib/envelope/waxSeal.ts",
+      "blob": "743e1e29b885f8a6f5625a161b0230c64d3b6470"
+    }
+  ]
+}
