@@ -1,0 +1,182 @@
+{
+  "first-snow": {
+    "file": "window-cat.webp",
+    "name": "First Snow",
+    "alt": "A cat in a red scarf on a windowsill by a candle, watching the snow fall over the town.",
+    "message": "Snow outside,\nwarm inside,\nthinking of you.",
+    "paper": [235, 225, 222],
+    "finish": "paint",
+    "relief": 3,
+    "foil": { "on": "none" },
+    "live": {
+      "glows": [
+        {
+          "at": [352, 862],
+          "r": 18,
+          "reach": 340,
+          "color": [1, 0.69, 0.34],
+          "kind": "flame",
+          "rake": 1.1,
+          "halo": 0.55,
+          "emit": 1,
+          "wash": 0.03,
+          "rays": 0,
+          "raysIdle": 0,
+          "rayLight": 0.5,
+          "glint": { "size": 0.034, "points": 0.25, "rest": 0.25 },
+          "tap": [349, 907, 90]
+        },
+        {
+          "at": [489, 652],
+          "r": 10,
+          "reach": 900,
+          "color": [1, 0.8, 0.45],
+          "kind": "steady",
+          "level": 0.7,
+          "rake": 0,
+          "halo": 0,
+          "emit": 1
+        }
+      ]
+    },
+    "effects": { "snow": true, "sparkle": true }
+  },
+  "home-christmas": {
+    "file": "snowy-cottage.webp",
+    "name": "Home for Christmas",
+    "alt": "A pink cottage in the snow with smoke from its chimney, a tree, a snowman, and a star over it all.",
+    "message": "Merry Christmas\nfrom our little\nhouse to yours.",
+    "paper": [227, 220, 217],
+    "finish": "paint",
+    "relief": 3.2,
+    "foil": { "on": "none" },
+    "live": {
+      "glows": [
+        {
+          "at": [351, 312],
+          "r": 40,
+          "reach": 440,
+          "color": [1, 0.84, 0.52],
+          "kind": "steady",
+          "level": 0.65,
+          "rake": 0.6,
+          "halo": 0.45,
+          "emit": 0.9,
+          "wash": 0.06,
+          "rays": 8,
+          "raysIdle": 0.12,
+          "glint": { "size": 0.11, "points": 1, "rest": 0.1 },
+          "tap": [351, 312, 110]
+        },
+        {
+          "at": [499, 718],
+          "r": 26,
+          "reach": 130,
+          "color": [1, 0.74, 0.36],
+          "kind": "flame",
+          "level": 0.8,
+          "rake": 0.7,
+          "halo": 0.35,
+          "emit": 1
+        },
+        {
+          "at": [658, 817],
+          "r": 26,
+          "reach": 130,
+          "color": [1, 0.74, 0.36],
+          "kind": "flame",
+          "level": 0.8,
+          "rake": 0.7,
+          "halo": 0.35,
+          "emit": 1
+        }
+      ]
+    },
+    "effects": { "snow": true, "sparkle": true }
+  },
+  "sweet-dreams": {
+    "file": "golden-fawn.webp",
+    "name": "Sweet Dreams",
+    "alt": "A fawn asleep on a picnic rug under a holly tree, a lantern beside it, the sun going down over the hills.",
+    "message": "Rest easy,\ndream sweetly,\nbe merry.",
+    "paper": [237, 227, 224],
+    "finish": "paint",
+    "relief": 3,
+    "foil": { "on": "none" },
+    "live": {
+      "glows": [
+        {
+          "at": [636, 514],
+          "r": 26,
+          "reach": 420,
+          "color": [1, 0.78, 0.5],
+          "kind": "breathe",
+          "level": 0.75,
+          "rake": 0.5,
+          "halo": 0.7,
+          "emit": 1,
+          "wash": 0.08,
+          "rays": 7,
+          "raysIdle": 0.15,
+          "glint": { "size": 0.12, "points": 0.8, "rest": 0.12 },
+          "tap": [636, 514, 90]
+        },
+        {
+          "at": [223, 848],
+          "r": 18,
+          "reach": 280,
+          "color": [1, 0.69, 0.34],
+          "kind": "flame",
+          "rake": 1.1,
+          "halo": 0.55,
+          "emit": 1,
+          "wash": 0.03,
+          "tap": [219, 816, 85]
+        }
+      ]
+    },
+    "effects": { "snow": true, "sparkle": true }
+  },
+  "lantern-light": {
+    "file": "lantern-cat.webp",
+    "name": "Lantern Light",
+    "alt": "A white cat in a red scarf watching a lantern glow in the snow under a crescent moon.",
+    "message": "Wishing you a\ncozy glow all\nwinter long.",
+    "paper": [233, 225, 224],
+    "finish": "paint",
+    "relief": 3.2,
+    "foil": { "on": "none" },
+    "live": {
+      "glows": [
+        {
+          "at": [550, 930],
+          "r": 20,
+          "reach": 330,
+          "color": [1, 0.69, 0.34],
+          "kind": "flame",
+          "rake": 1.1,
+          "halo": 0.55,
+          "emit": 1,
+          "wash": 0.05,
+          "rays": 5,
+          "raysIdle": 0,
+          "rayLight": 0.5,
+          "glint": { "size": 0.034, "points": 0.25, "rest": 0.25 },
+          "tap": [552, 905, 70]
+        },
+        {
+          "at": [283, 334],
+          "r": 34,
+          "reach": 200,
+          "color": [1, 0.9, 0.62],
+          "kind": "breathe",
+          "rake": 0.35,
+          "halo": 0.1,
+          "emit": 0.4,
+          "wash": 0.015
+        }
+      ]
+    },
+    "effects": { "snow": true, "sparkle": true }
+  }
+}
