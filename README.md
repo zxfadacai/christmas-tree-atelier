@@ -1,8 +1,8 @@
-# Dear You Atelier · 冬日来信 · 八卡版
+# Christmas Tree Atelier · 冬日来信 · 八卡版
 
-在 Dear You 的基础上，把两张卡家族放进同一个冬日礼物：四套纸雕贺卡 + 四套油画贺卡，一棵可横向转整圈、抬头看树顶、滚轮缩放的圣诞树。
+把纸雕与油画两套贺卡家族放进同一个冬日礼物：四套纸雕贺卡 + 四套油画贺卡，一棵可横向转整圈、抬头看树顶、滚轮缩放的圣诞树。
 
-这是独立目录 `dear-you-atelier`，不改原 `dear-you`。
+这是独立目录 `christmas-tree-atelier`。
 
 ## 这一版做了什么
 
@@ -65,7 +65,7 @@ python -m http.server 8793
 ## 文件结构
 
 ```text
-dear-you-atelier/
+christmas-tree-atelier/
 ├── index.html / app.js / card-host.js
 ├── template.html / style.css
 ├── upstream-tree-host.js
@@ -87,7 +87,7 @@ dear-you-atelier/
 - 四套油画卡与渲染器：Ann Nguyen，MIT；油画卡素材按项目所有者已取得的授权使用，详见 `third_party/paint-card/LICENSE-Ann-Nguyen.txt`。
 - 树：`圣诞树代码.html` 松枝树 + Pink-Gold 渲染器；Pink-Gold/参考树没有独立许可，保留原声明，不额外授予权利。
 - 字体：LongCang、Caveat、Pinyon Script，SIL Open Font License。
-- 本项目自己的新增代码沿用原 Dear You 的 MIT 范围，但不覆盖上述上游部分。
+- 本项目自己的新增代码沿用 MIT 许可范围，但不覆盖上述上游部分。
 
 最终公开部署或商业使用前，请重新核对 `LICENSE`、`THIRD_PARTY_NOTICES.txt` 和 `third_party/` 下的许可。
 
@@ -112,13 +112,6 @@ dear-you-atelier/
 - 摄像头手势；按计划下一步再做。
 
 调试：`?quality=1` 可把纸雕画布像素比限制为 1，用于软件渲染或无头环境排查；默认行为不变。
-
-## 来源
-
-- 原项目：https://github.com/SteinaGate/dear-you
-- 纸雕卡：https://github.com/dongliang1993/christmas-cards / https://3dcards.theliang.com/
-- 油画卡与渲染器：https://github.com/annnguyentt/interactive-greeting-card-skill / https://www.bubbbly.com/christmas-cards
-- 树：Pink-Gold-Christmas-Tree + 用户提供的松枝树
 
 ## 声效
 

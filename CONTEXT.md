@@ -1,13 +1,13 @@
-# Dear You Atelier · 项目上下文
+# Christmas Tree Atelier · 项目上下文
 
 最后更新：2026-12-08
 工作目录：`F:\AI workspace\圣诞树`
-主项目：`dear-you-atelier`
+主项目：`christmas-tree-atelier`
 本地预览：`http://127.0.0.1:8793/`
 
 ## 1. 项目目标
 
-在 `dear-you` 基础上做一个独立的“八卡版”圣诞礼物站：
+做一个独立的“八卡版”圣诞礼物站：
 
 - 4 套纸雕贺卡：`winter-moonlight`、`forest-letter`、`gift-atelier`、`snow-town`
 - 4 套油画贺卡：`first-snow`、`home-christmas`、`sweet-dreams`、`lantern-light`
@@ -49,7 +49,7 @@
 ## 3. 关键文件
 
 ```text
-dear-you-atelier/
+christmas-tree-atelier/
 ├── app.js                 首屏选卡、切换动效、声效、制作步骤、导出
 ├── card-host.js           纸雕/油画双引擎与生命周期
 ├── upstream-tree-host.js  树的 yaw/pitch/zoom/惯性/输入
@@ -89,7 +89,7 @@ dear-you-atelier/
 - 插件位置：`C:\Users\James\.codex\plugins\cache\powercontext\powercontext\1.1.0`
 - MCP 端点：`http://127.0.0.1:17429/mcp/`
 - 当前状态：**Server 已运行**，健康检查 `ready`；服务端位于 `D:\dev\PowerContext`，venv 位于 `D:\dev\powercontext-venv`。
-- 项目 Scope：`scp_2b6czmr9egbzfs7xdp88y3m7dk`（标题“圣诞树 · Dear You Atelier”）。
+- 项目 Scope：`scp_2b6czmr9egbzfs7xdp88y3m7dk`（标题“圣诞树 · Christmas Tree Atelier”）。
 - 工作区绑定：`F:\AI workspace\圣诞树` 已绑定到该 Scope，新 Codex 会话会自动解析。
 - 已写入 6 条原子记忆（本次替换交互与验证状态两条）：项目定位、八卡架构、首屏交互、树相机规则、验证状态、下一步。
 - 本文件同时作为 Source 证据导入，供后续召回。
@@ -213,7 +213,7 @@ dear-you-atelier/
 
 ### 火漆印裂成两半：符合上游预期，参考项目行为相同
 
-- `dear-you/envelope-host.js` 与 `dear-you-atelier/envelope-host.js` 逐字节相同（脚本比对 `same file: true`）。
+- `dear-you/envelope-host.js` 与本项目的 `envelope-host.js` 逐字节相同（脚本比对 `same file: true`）。
 - 上游（upstream）的 `sealPress.ts` 明确定义 `breaking` 阶段的 `crack` 0→1，注释写的是 “how far the broken halves have fallen away”。
 - `waxSeal.ts` 里火漆本体就是**两块共用几何、按中缝裁剪面切开**的半块（`halves` + `clippingPlanes`），合拢时看起来是一整枚印；点击后 `crack` 驱动两块分开（`split`）、下落（`fall`）、旋转并淡出（`opacity`），`crack=1` 时整组隐藏。
 - 因此“红色印泥变成两半”是设计中的**断裂**动画，不是这轮改动引入的缺陷；减弱动态（reduced motion）时直接到 `broken`，不会出现半块。

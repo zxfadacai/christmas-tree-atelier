@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 index.html
+!third_party/pink-gold-tree/index.html
 qa/*/
 *.log
 .env

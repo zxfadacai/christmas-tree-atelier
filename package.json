@@ -1,5 +1,5 @@
 {
-  "name": "dear-you-atelier",
+  "name": "christmas-tree-atelier",
   "version": "0.5.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
   "devDependencies": {
     "esbuild": "0.28.2"
   },
-  "description": "Dear You Atelier · 冬日来信 — eight Christmas cards (four paper-cut, four oil-painted) and an orbitable WebGL particle tree",
+  "description": "Christmas Tree Atelier · 冬日来信 — eight Christmas cards (four paper-cut, four oil-painted) and an orbitable WebGL particle tree",
   "engines": {
     "node": ">=22"
   }
