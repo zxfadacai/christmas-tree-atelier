@@ -620,7 +620,7 @@ export async function createScene(canvas, card, assets) {
     frontPivot.add(cardParticles.points);
 
     // Parallax snowfall plane behind the glass for winter snow themes.
-    if ((particleSpec.kind || "snow") === "snow" && winterEffects) {
+    if ((particleSpec.kind || "snow") === "snow" && winterEffects && layout.snowOverlay === true) {
       snowfallTex = makeTexture(createSnowfallCanvas(), maxAnisotropy, false);
       snowfallTex.wrapS = THREE.RepeatWrapping;
       snowfallTex.wrapT = THREE.RepeatWrapping;
