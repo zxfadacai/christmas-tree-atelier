@@ -14,9 +14,17 @@ const scene = fs.readFileSync(path.join(here, 'scene.js'), 'utf8');
 const paintVendor = path.join(here, 'third_party/paint-card/vendor/three.module.min.js');
 const paintAddons = path.join(here, 'third_party/paint-card/addons/postprocessing');
 const gpu = require('esbuild').buildSync({entryPoints:[path.join(here,'renderers.js')],bundle:true,format:'iife',globalName:'WinterGL',alias:{'three':paintVendor,'@/lib':path.join(here,'third_party/christmas-cards/upstream/src/lib'),'three/addons/postprocessing/EffectComposer.js':path.join(paintAddons,'EffectComposer.js'),'three/addons/postprocessing/OutputPass.js':path.join(paintAddons,'OutputPass.js'),'three/addons/postprocessing/RenderPass.js':path.join(paintAddons,'RenderPass.js'),'three/addons/postprocessing/ShaderPass.js':path.join(paintAddons,'ShaderPass.js'),'three/addons/postprocessing/UnrealBloomPass.js':path.join(paintAddons,'UnrealBloomPass.js')},minify:true,legalComments:'none',write:false,target:'es2022'}).outputFiles[0].text;
-const font = 'data:font/ttf;base64,'+fs.readFileSync(path.join(here,'third_party/fonts/PinyonScript-Regular.ttf')).toString('base64');
-const letterFonts=fs.readFileSync(path.join(here,'third_party/fonts/LongCang-Regular.ttf')).toString('base64'),caveatFont=fs.readFileSync(path.join(here,'third_party/fonts/Caveat-Variable.ttf')).toString('base64');
-const notices = fs.readFileSync(path.join(here, 'LICENSE'), 'utf8')+'\n'+fs.readFileSync(path.join(here, 'THIRD_PARTY_NOTICES.txt'), 'utf8')+'\n'+fs.readFileSync(path.join(here,'third_party/fonts/LongCang-OFL.txt'),'utf8')+'\n'+fs.readFileSync(path.join(here,'third_party/fonts/Caveat-OFL.txt'),'utf8')+'\n'+fs.readFileSync(path.join(here,'third_party/paint-card/LICENSE-Ann-Nguyen.txt'),'utf8')+'\nPaint card art: Ann Nguyen, used with permission of the project owner.\n';
+const fontAsset=(base)=>{const w2=path.join(here,base+'.woff2');if(fs.existsSync(w2))return{data:'data:font/woff2;base64,'+fs.readFileSync(w2).toString('base64'),format:'woff2'};return{data:'data:font/ttf;base64,'+fs.readFileSync(path.join(here,base+'.ttf')).toString('base64'),format:'truetype'};};
+const fPinyon=fontAsset('third_party/fonts/PinyonScript-Regular');
+const fLetter=fontAsset('third_party/fonts/LongCang-Regular');
+const fCaveat=fontAsset('third_party/fonts/Caveat-Variable');
+const fKai=fontAsset('third_party/fonts/LXGWZhenKaiSlabGB-Regular');
+const fXiao=fontAsset('third_party/fonts/Xiaolai-Regular');
+const fYozai=fontAsset('third_party/fonts/Yozai-Regular');
+const inlineCss=()=>css.replaceAll('INLINE_FONT_FORMAT',fPinyon.format).replaceAll('INLINE_LETTER_FORMAT',fLetter.format).replaceAll('INLINE_CAVEAT_FORMAT',fCaveat.format).replaceAll('INLINE_KAI_FORMAT',fKai.format).replaceAll('INLINE_XIAO_FORMAT',fXiao.format).replaceAll('INLINE_YOZAI_FORMAT',fYozai.format).replaceAll('INLINE_LETTER_FONT',fLetter.data).replaceAll('INLINE_CAVEAT_FONT',fCaveat.data).replaceAll('INLINE_KAI_FONT',fKai.data).replaceAll('INLINE_XIAO_FONT',fXiao.data).replaceAll('INLINE_YOZAI_FONT',fYozai.data).replaceAll('INLINE_FONT',fPinyon.data);
+// 独立树页只用到标题花体：信纸字体的占位符填成空 data，别让 4 MB 字体白跟着走。
+const inlineCssTree=()=>css.replaceAll('INLINE_FONT_FORMAT',fPinyon.format).replaceAll('INLINE_LETTER_FORMAT','woff2').replaceAll('INLINE_CAVEAT_FORMAT','woff2').replaceAll('INLINE_KAI_FORMAT','woff2').replaceAll('INLINE_XIAO_FORMAT','woff2').replaceAll('INLINE_YOZAI_FORMAT','woff2').replaceAll('INLINE_LETTER_FONT','data:font/woff2;base64,').replaceAll('INLINE_CAVEAT_FONT','data:font/woff2;base64,').replaceAll('INLINE_KAI_FONT','data:font/woff2;base64,').replaceAll('INLINE_XIAO_FONT','data:font/woff2;base64,').replaceAll('INLINE_YOZAI_FONT','data:font/woff2;base64,').replaceAll('INLINE_FONT',fPinyon.data);
+const notices = fs.readFileSync(path.join(here, 'LICENSE'), 'utf8')+'\n'+fs.readFileSync(path.join(here, 'THIRD_PARTY_NOTICES.txt'), 'utf8')+'\n'+['LongCang','Caveat','LXGWZhenKaiSlabGB','Xiaolai','Yozai'].map(name=>fs.readFileSync(path.join(here,'third_party/fonts/'+name+'-OFL.txt'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(here,'third_party/paint-card/LICENSE-Ann-Nguyen.txt'),'utf8')+'\nPaint card art: Ann Nguyen, used with permission of the project owner.\n';
 const arts = {}, artFiles = {};
 const artRoot = path.join(here, 'third_party/christmas-cards');
 for (const id of ['winter-moonlight','forest-letter','gift-atelier','snow-town']) {
@@ -55,7 +63,7 @@ const sfxData = {
 };
 const safe = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const authored = value => value.replace(/<(script|style)\b([^>]*)>/gi, '<$1$2 data-winter-source>');
-html = html.replace('/* INLINE_STYLE */', () => css.replace('INLINE_FONT',font).replace('INLINE_LETTER_FONT','data:font/ttf;base64,'+letterFonts).replace('INLINE_CAVEAT_FONT','data:font/ttf;base64,'+caveatFont)).replace('/* INLINE_CORE */', () => core).replace('/* INLINE_SCENE */',() => scene).replace('/* INLINE_GPU */',() => gpu.replace(/<\/script/gi,'<\\/script')).replace('/* INLINE_APP */', () => app).replace('"INLINE_NOTICES"', () => safe(notices)).replace('"INLINE_ART"', () => safe({layouts:arts,files:artFiles})).replace('"INLINE_PAINT"', () => safe(paintData)).replace('"INLINE_SFX"', () => safe(sfxData));
+html = html.replace('/* INLINE_STYLE */', () => inlineCss()).replace('/* INLINE_CORE */', () => core).replace('/* INLINE_SCENE */',() => scene).replace('/* INLINE_GPU */',() => gpu.replace(/<\/script/gi,'<\\/script')).replace('/* INLINE_APP */', () => app).replace('"INLINE_NOTICES"', () => safe(notices)).replace('"INLINE_ART"', () => safe({layouts:arts,files:artFiles})).replace('"INLINE_PAINT"', () => safe(paintData)).replace('"INLINE_SFX"', () => safe(sfxData));
 const releaseFile=path.join(root,'冬日来信.html');
 const dataPattern=/(<script\b[^>]*\bid="card-data"[^>]*>)([\s\S]*?)(<\/script>)/;
 const seed={version:2,mode:'editor',draftId:'dear-you',state:{}};
@@ -67,7 +75,7 @@ fs.writeFileSync(path.join(here, 'index.html'), authored(releaseHTML));
 console.log(`Built 冬日来信.html: ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
 const native = require('esbuild').buildSync({entryPoints:[path.join(here,'tree-only.js')],bundle:true,format:'iife',globalName:'WinterTreeNative',minify:true,legalComments:'none',write:false,target:'es2022'}).outputFiles[0].text;
 const studio=fs.readFileSync(path.join(here,'studio-app.js'),'utf8');
-const treeHTML=fs.readFileSync(path.join(here,'tree-reference.html'),'utf8').replace('/* INLINE_STYLE */',()=>css.replace('INLINE_FONT',font)).replace('<!-- INLINE_SCENE_CONTROLS -->',()=>sceneControls).replace('/* INLINE_CORE */',()=>core).replace('/* INLINE_NATIVE */',()=>native.replace(/<\/script/gi,'<\\/script')).replace('/* INLINE_STUDIO */',()=>studio).replace('"INLINE_NOTICES"',()=>safe(notices));
+const treeHTML=fs.readFileSync(path.join(here,'tree-reference.html'),'utf8').replace('/* INLINE_STYLE */',()=>inlineCssTree()).replace('<!-- INLINE_SCENE_CONTROLS -->',()=>sceneControls).replace('/* INLINE_CORE */',()=>core).replace('/* INLINE_NATIVE */',()=>native.replace(/<\/script/gi,'<\\/script')).replace('/* INLINE_STUDIO */',()=>studio).replace('"INLINE_NOTICES"',()=>safe(notices));
 fs.writeFileSync(path.join(root,'圣诞树-独立版.html'),authored(treeHTML));
 console.log(`Built 圣诞树-独立版.html: ${(Buffer.byteLength(treeHTML)/1024).toFixed(1)} KB`);
 

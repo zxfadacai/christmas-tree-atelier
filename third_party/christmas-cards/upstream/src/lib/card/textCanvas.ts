@@ -14,11 +14,17 @@ const FONT_VARS: Record<FontId, string | null> = {
   "hand-en": "--font-caveat",
   "hand-zh": "--font-hand-zh",
   serif: null,
+  kai: null,
+  xiao: null,
+  yozai: null,
 };
 const FALLBACK: Record<FontId, string> = {
   "hand-en": '"Caveat", cursive',
   "hand-zh": '"Kaiti SC", "STKaiti", cursive',
   serif: 'Georgia, "Songti SC", "STSong", serif',
+  kai: '"LetterKai", "Kaiti SC", "STKaiti", cursive',
+  xiao: '"LetterXiao", "Kaiti SC", "STKaiti", cursive',
+  yozai: '"LetterYozai", "Kaiti SC", "STKaiti", cursive',
 };
 
 export const INK_COLORS: Record<Ink, string> = {
@@ -89,6 +95,7 @@ const SLOT_SERIF = 'Georgia, "Songti SC", "STSong", serif';
 export function slotFontFamily(font: FontId): string {
   if (font === "hand-en") return SLOT_HAND;
   if (font === "serif") return SLOT_SERIF;
+  if (font === "kai" || font === "xiao" || font === "yozai") return FALLBACK[font];
   return `${fontFamily("hand-zh")}, ${SLOT_HAND}`;
 }
 

@@ -21,6 +21,45 @@
 - **两套卡内侧读同一封信**：收件人、标题、正文、落款、日期在纸雕与油画里版式一致；油画卡左页有一枚淡雪花印章，不再是空白纸。
 - **导出图片按卡片自身比例取景**：油画卡不再被强行拉到竖图尺寸。
 
+## 本次改动（2026-12-10）
+
+- **两侧翻卡箭头**：去掉边框与实心底（`.card-arrow` 改为透明、仅保留图标与悬停反馈）。
+- **信纸字体可切换**：编辑面板「贺卡」新增「信纸字体」下拉（手写体 / 楷书 / 小赖 / 悠哉）。这次补上了**卡面 3D 引擎**这一层：`card-letter.js` 把 `letterFont` 传给纸雕引擎（`textCanvas.ts` 新增 kai/xiao/yozai 字体族），油画引擎通过 `fonts.hand` 与换字体时重建舞台生效；页面内的信纸层与卡面标题同步切换。
+
+## 本次改动（2026-12-16）
+
+- **换掉楷体 / 宋体 / 黑体三档系统字体**：系统字太正式，放进纸雕贺卡里像公文。改成三款艺术字，都内嵌在页面里，不依赖访问者机器上装了什么：
+- `kai` 楷书 —— LXGW ZhenKai Slab（霞鹜臻楷），硬笔楷书，笔画硬朗，标题也有分量。
+- `xiao` 小赖 —— Xiaolai（小赖字体），圆润的日式手写，偏可爱。
+- `yozai` 悠哉 —— Yozai（悠哉字体），最像随手写的，落笔随意。
+- 四款字都收 GB2312 一级字 + 第 1-9 区全角标点，逗号句号不会回落成黑体。
+  - 旧的 `song` / `hei` 存档值会在 `core.js` 归一化时回落到手写体。
+- **PNG 导出的文字也跟随信纸字体**：`app.js` 的 `textBlock` 原来写死楷体。
+- **油画卡换字体后文字不刷新**：`card-host.js` 重建舞台时 `paintTextKey` 漏了 `letterFont`，现在补上，构造函数也补了 `paintFont` 初值。
+- **独立树页不再内嵌信纸字体**：`inlineCssTree` 把三个信纸字体位填成空 data，只留标题花体，树页仍是 236 KB。
+- **去掉了收件人前缀（含 3D 卡面）**：除了页面文字，真正加前缀的是卡引擎——纸雕卡的 `upstream/slots.ts` 原写死 `prefix:"Dear "`/`suffix:","`，油画卡的 `card-host.js` 与 `stage.js` 写死「亲爱的X：」。这些均已改为直接显示「送给」里填的内容（如「阿哲：」），签名也不再自动加「— 」；导出 PNG 同步。
+- **移除圣诞树右下角快捷按钮**：上一版加的两个悬浮按钮已删掉（连同样式与绑定）；照片与场景仍在「编辑 → 照片 / 圣诞树」里。
+- **文䇐更名**：「编辑」按钮改为「DIY圣诞树」；编辑面板里的「场景」页签改为「圣诞树」。
+- **预览动画**：顶栏新增「预览动画」，自动跑完「火漆信封 → 翻开贺卡 → 合上化光 → 圣诞树」全流程；信封材质不可用（如无 WebGL）时自动跳过信封直接翻卡，不会卡住。
+
+## 导出页加载优化（2026-12-10）
+
+导出的赠送版单文件约 11 MB（内嵌字体 5.4 MB + 卡面贴图），打开时卡在「正在取信…」的原因不是文件读不完，而是**信封的 3D 初始化在主线程同步执行**（PMREM 环境贴图 + 2048 阴影贴图 + 着色器编译），期间页面无法重绘，也没有超时兜底。实测（软件 WebGL）：页面被占用约 11 秒。
+
+已修：
+- `gift-flow.js`：首帧先渲染，`setTimeout(30ms)` 后再建信封；1.5s 显示「正在准备纸雕信封…」；**6 秒未就绪自动跳过信封直接开卡**；就绪即清除计时器。
+- `envelope-host.js`：PMREM `0.04 → 0.10`、阴影 `2048 → 1024`、像素比上限 `2.5 → 2`；低配设备（≤4 核或 ≤4GB）关闭抗锯齿与阴影。
+- `third_party/card-engine/scene.js`：卡面引擎同样降 PMREM 与阴影分辨率。
+
+## 导出页体积与无 3D 兜底（2026-12-10 第二轮）
+
+- **字体子集化 + woff2**：新增 `tools/build-fonts.py`（依赖 `fonttools`、`brotli`），把内嵌字体压成 woff2：LongCang 5042→1515 KB、ZhenKai Slab 17049→1426 KB、Xiaolai 21700→822 KB、Yozai 15240→1171 KB、Caveat 394→65 KB、Pinyon 148→29 KB。`build.cjs` 优先读取 `.woff2`，缺失时自动回退 `.ttf`。
+  - 中文子集收 GB2312 一级字（3755 个常用汉字）+ 项目 UI 文案 + ASCII。收全量 GB2312 会让三款新字面一起多出约 5 MB，字卡正文写的是日常话，一级字够用；超出范围的生僻字回落到系统楷体，仍可读。
+  - 效果：`dist/index.html` 20.2→**16.3 MB**；赠送版导出 10.98→**7.56 MB**；独立树页 382→**223 KB**。
+  - 子集范围：GB2312 全量 + ASCII + 常用标点/符号；超出范围的生僻字会回退到系统楷体（仍可读）。
+- **无 WebGL 直接跳过信封**：`app.js` 启动时探测 `webgl2/webgl`，不可用则 `gift-flow` 不创建 3D 信封，直接打开贺卡；实测（关闭 WebGL）就绪后 **1.7 秒**进入阅读态。
+- **卡面图先行渲染**：`drawCover` 在没有 3D 引擎时直接绘制封面 webp（此前是一片深灰底板）。实测封面画布平均亮度 180、无深色块，说明真实卡面已出现。
+
 ## 本地运行
 
 构建需要 Node.js 22+。首次安装依赖需要联网。
@@ -75,7 +114,7 @@ christmas-tree-atelier/
 │   ├── paint-card/            Ann 的油画卡渲染器、四张油画卡、许可
 │   ├── pink-gold-tree/        树的 WebGL 渲染器
 │   ├── reference-tree/        松枝树体
-│   └── fonts/                 LongCang / Caveat / Pinyon Script
+│   └── fonts/                 LongCang / ZhenKai Slab / Xiaolai / Yozai / Caveat / Pinyon Script
 ├── assets/sfx/                切换、翻开、合上的本地声效
 ├── dist/                      构建产物：index.html、tree.html
 └── build/                     本地构建产物
@@ -86,7 +125,7 @@ christmas-tree-atelier/
 - 四套纸雕卡：`christmas-cards` / `3d-card-master`，**PolyForm Noncommercial 1.0.0**；个人非商业送礼可以，商用/公开商业发布前必须处理授权。
 - 四套油画卡与渲染器：Ann Nguyen，MIT；油画卡素材按项目所有者已取得的授权使用，详见 `third_party/paint-card/LICENSE-Ann-Nguyen.txt`。
 - 树：`圣诞树代码.html` 松枝树 + Pink-Gold 渲染器；Pink-Gold/参考树没有独立许可，保留原声明，不额外授予权利。
-- 字体：LongCang、Caveat、Pinyon Script，SIL Open Font License。
+- 字体：LongCang、LXGW ZhenKai Slab、Xiaolai（小赖）、Yozai（悠哉）、Caveat、Pinyon Script，前三款中文手写从各自作者 GitHub Releases 取官方 ttf，均为 SIL Open Font License 1.1，各自授权原文在 `third_party/fonts/*-OFL.txt`，并随产物一起内嵌进页面。
 - 本项目自己的新增代码沿用 MIT 许可范围，但不覆盖上述上游部分。
 
 最终公开部署或商业使用前，请重新核对 `LICENSE`、`THIRD_PARTY_NOTICES.txt` 和 `third_party/` 下的许可。

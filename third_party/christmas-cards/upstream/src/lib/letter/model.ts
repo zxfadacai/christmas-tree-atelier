@@ -3,7 +3,7 @@ import type { CardTemplateId } from "@/lib/types";
 /** The two inside surfaces a sender can decorate (spec §4.3). */
 export type Face = "inside-left" | "inside-right";
 export type Ink = "black" | "red" | "gold";
-export type FontId = "hand-en" | "hand-zh" | "serif";
+export type FontId = "hand-en" | "hand-zh" | "serif" | "kai" | "xiao" | "yozai";
 
 /** The fixed places text goes on the inside-right page (mobile editor spec §6). */
 export const TEXT_SLOTS = ["greeting", "body", "signature"] as const;

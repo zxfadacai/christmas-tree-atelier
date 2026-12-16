@@ -3,6 +3,13 @@ import { createStage } from './third_party/paint-card/renderer/stage.js';
 import { defOf } from './third_party/paint-card/renderer/page.js';
 
 const HAND = 'LetterHand, LetterEnglish, "Kaiti SC", "STKaiti", cursive';
+const FONT_STACKS = {
+  hand: HAND,
+  kai: 'LetterKai, "Kaiti SC", "STKaiti", cursive',
+  xiao: 'LetterXiao, "Kaiti SC", "STKaiti", cursive',
+  yozai: 'LetterYozai, "Kaiti SC", "STKaiti", cursive',
+};
+const letterStack = (id) => FONT_STACKS[id] || HAND;
 
 function imageOf(src) {
   return new Promise((resolve, reject) => {
@@ -34,6 +41,7 @@ export class CardHost {
     this.mode = null;
     this.error = null;
     this._paintReady = false;
+    this.paintFont = null;
 
     this.paperCanvas = canvas;
     this.paperCanvas.dataset.engine = 'paper';
@@ -156,7 +164,7 @@ export class CardHost {
   updatePaper(state, wanted) {
     if (!this.artData.layouts[wanted]) return;
     if (this.key === wanted && this.engine) {
-      const textKey = JSON.stringify([state.recipient, state.title, state.message, state.sender, state.date]);
+      const textKey = JSON.stringify([state.recipient, state.title, state.message, state.sender, state.date, state.letterFont]);
       if (this.textKey !== textKey) {
         this.textKey = textKey;
         clearTimeout(this.textTimer);
@@ -213,8 +221,15 @@ export class CardHost {
   updatePaint(state, wanted) {
     const spec = this.paintData.cards[wanted];
     if (!spec) return;
-    const textKey = JSON.stringify([wanted, state.recipient, state.title, state.message, state.sender, state.date]);
+    const textKey = JSON.stringify([wanted, state.recipient, state.title, state.message, state.sender, state.date, state.letterFont]);
     if (this.failed.has(wanted)) return;
+    if (this.paintFont && this.paintFont !== (state.letterFont || 'hand')) {
+      this.paintStage?.dispose?.();
+      this.paintStage = this.engine = null;
+      this.paintKey = null;
+      this._paintReady = false;
+    }
+    this.paintFont = state.letterFont || 'hand';
     if (this.paintStage && this.paintKey === wanted) {
       if (this.paintTextKey !== textKey) {
         if (!this._paintReady) return;
@@ -248,18 +263,18 @@ export class CardHost {
         message: state.message,
         // the same four readings a paper-cut card shows inside: who it's for, its title, the name
         // it's signed with and the date
-        greeting: state.recipient ? `亲爱的${state.recipient}：` : '给你：',
+        greeting: state.recipient ? state.recipient + '：' : '',
         title: state.title,
         sender: state.sender,
         date: state.date,
         alt: spec.alt || spec.name,
-        signature: state.sender ? ['From', state.sender] : undefined,
+        signature: state.sender || undefined,
         back: [spec.name, 'Merry Christmas'],
       };
       const def = defOf(card, 0, image);
       const stage = createStage(this.paintCanvas, {
         cards: [def],
-        fonts: { hand: HAND },
+        fonts: { hand: letterStack(state.letterFont) },
         autoplay: false,
         lift: 0.04,
         gallery: true,
@@ -292,7 +307,7 @@ export class CardHost {
       });
       this.paintStage = stage;
       this.paintKey = wanted;
-      this.paintTextKey = JSON.stringify([wanted, state.recipient, state.title, state.message, state.sender, state.date]);
+      this.paintTextKey = JSON.stringify([wanted, state.recipient, state.title, state.message, state.sender, state.date, state.letterFont]);
       this.engine = stage;
       stage.setOpen(this.open, true);
     } catch (error) {

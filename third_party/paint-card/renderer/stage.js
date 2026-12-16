@@ -1231,7 +1231,7 @@ export function createStage(
       if (!item || !item.insertCanvas) return;
       const s = patch || {};
       item.def.letter = s.message ?? item.def.letter ?? '';
-      item.def.greeting = s.recipient ? `亲爱的${s.recipient}：` : '给你：';
+      item.def.greeting = s.recipient ? s.recipient + '：' : '';
       item.def.title = s.title ?? item.def.title ?? '';
       item.def.sender = s.sender ?? '';
       item.def.date = s.date ?? '';

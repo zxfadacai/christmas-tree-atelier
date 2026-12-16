@@ -218,6 +218,9 @@ function parseColor(value, fallback) {
 /* ── The scene ── */
 
 // Local adapter: artwork and material maps live inside the saved HTML.
+// 标题字与 card-host.js 的 FONT_STACKS 保持同一套映射；这里单独放一份，是因为本文件不经过模块打包。
+const TITLE_STACKS={hand:'"LetterHand","Kaiti SC","STKaiti",cursive',kai:'"LetterKai","Kaiti SC","STKaiti",cursive',xiao:'"LetterXiao","Kaiti SC","STKaiti",cursive',yozai:'"LetterYozai","Kaiti SC","STKaiti",cursive'};
+
 export async function createScene(canvas, card, assets) {
   const loadJSON = async (src) => {
     if (src.endsWith('/layout.json')) return assets.layout;
@@ -267,7 +270,7 @@ export async function createScene(canvas, card, assets) {
 
   /* Studio environment + lights. */
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(createRoomEnvironment(), 0.04);
+  const envRT = pmrem.fromScene(createRoomEnvironment(), 0.10);
   scene.environment = envRT.texture;
   scene.environmentIntensity = 0.25;
 
@@ -276,7 +279,7 @@ export async function createScene(canvas, card, assets) {
   const key = new THREE.DirectionalLight(0xfff8f0, 1.45);
   key.position.set(6.8, 4.8, 3.2);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.near = 1;
   key.shadow.camera.far = 20;
   key.shadow.camera.left = -4;
@@ -512,10 +515,12 @@ export async function createScene(canvas, card, assets) {
   function drawTitle() {
     const ctx=titleCanvas.getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,940,100);
     ctx.fillStyle=assets.titleColor || '#355347'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    let size=38; do {ctx.font=`${size}px "LetterHand","Kaiti SC","STKaiti",cursive`; size--;} while(ctx.measureText(card.title || '').width>790 && size>20);
+    let size=38; const titleStack=TITLE_STACKS[card.letterFont]||TITLE_STACKS.hand; do {ctx.font=`${size}px ${titleStack}`; size--;} while(ctx.measureText(card.title || '').width>790 && size>20);
     ctx.fillText(card.title || '',470,51); titleTexture.needsUpdate=true;
   }
   drawTitle();
+  // 首次绘制可能还没等到内嵌字体，字面就绪后按同一套字再画一次。
+  document.fonts.load(`38px ${TITLE_STACKS[card.letterFont]||TITLE_STACKS.hand}`, card.title || '').catch(()=>{}).then(()=>{ if(!disposed) drawTitle(); });
 
   /* Raised paper-cut pieces: each with its own relief, foil, and LampGate floor=1. */
   const lifted = itemImages.map((item, idx) => {

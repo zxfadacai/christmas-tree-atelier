@@ -13,7 +13,7 @@ var WinterCore = (() => {
     light: '#e8b6d3', bodyColor:'#f5e8f3', pointSize:72, brightness:100, glow:48,
     ribbon:true, ribbonColor:'#eeb9d5',ribbonWidth:70,ribbonLoops:4.85,ribbonGlow:75,
     topper:'star',topperColor:'#ffe7a5',topperSize:75,topperGlow:65,speed:100,
-    ornaments:44, snow:100, rotate:true, music:true, photos:[],treeModel:'spruce',treeScale:100,...referenceTreeDefaults,...sceneDefaults
+    ornaments:44, snow:100, rotate:true, music:true, letterFont:'hand', photos:[],treeModel:'spruce',treeScale:100,...referenceTreeDefaults,...sceneDefaults
   };
   const presetEnvironment=Object.fromEntries(Object.entries(sceneDefaults).filter(([k])=>!['sceneZoom','sceneTilt'].includes(k)));
   const scenePresets={
@@ -48,6 +48,7 @@ var WinterCore = (() => {
     out.snow = Math.round(clamp(s.snow ?? defaults.snow, 0, 100, defaults.snow));
     out.rotate = typeof s.rotate === 'boolean' ? s.rotate : defaults.rotate;
     out.music = typeof s.music === 'boolean' ? s.music : defaults.music;
+    out.letterFont = ['hand','kai','xiao','yozai'].includes(s.letterFont) ? s.letterFont : defaults.letterFont;
     out.ribbon=typeof s.ribbon==='boolean'?s.ribbon:defaults.ribbon;
     out.topper=['heart','star','none'].includes(s.topper)?s.topper:defaults.topper;
     for(const key of ['bodyColor','ribbonColor','topperColor'])out[key]=/^#[\da-f]{6}$/i.test(s[key]||'')?s[key]:defaults[key];
